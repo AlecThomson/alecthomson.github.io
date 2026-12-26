@@ -1,11 +1,12 @@
 @font-face{font-family:"Libre Franklin";src:url({{ root }}static/libre-franklin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 *{box-sizing:border-box}
-html{scroll-padding-bottom:4rem;color-scheme:dark;background:#08090c;color:#e8eaef;font:17px/1.55 "Libre Franklin","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+html{scroll-padding-bottom:6rem;color-scheme:dark;background:#08090c;color:#e8eaef;font:17px/1.55 "Libre Franklin","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
 body{display:flex;flex-direction:column;max-width:44rem;min-height:100vh;min-height:100svh;margin:0 auto;padding:clamp(1.5rem,6vh,3.5rem) 1.5rem 0}
 main{padding-bottom:3rem}
 /* Stays on screen, so the links are always in reach. */
-footer{position:sticky;bottom:0;margin-top:auto;padding:.35rem 0;border-top:1px solid #232833;background:#08090c}
+footer{position:sticky;bottom:0;margin-top:auto;padding:.6rem 0 .35rem;background:#08090c;box-shadow:0 -.75rem .75rem #08090c}
+footer .stokes{height:22px}
 a{color:#7cc3f5;text-decoration:none}
 a:hover{color:#f59bc0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 :focus-visible{outline:3px solid #7cc3f5;outline-offset:3px}
@@ -22,6 +23,8 @@ nav a[aria-current]{color:#e8eaef}
 .buttons a:hover{border-color:currentColor;text-decoration:none}
 .globe{view-transition-name:globe}
 .links{view-transition-name:links}
+.stokes{display:block;width:100%;view-transition-name:stokes}
+.stokes path{vector-effect:non-scaling-stroke}
 
 .globe{display:block;border:1.5px solid #c3c9d6;border-radius:50%}
 
@@ -34,7 +37,7 @@ nav a[aria-current]{color:#e8eaef}
 .home nav{justify-content:center}
 .home .buttons{margin-top:.75rem}
 .home .main{gap:0 2rem;font-size:1.25rem}
-.stokes{display:block;width:min(26rem,100%);height:auto;margin:1.25rem 0 .75rem}
+.home .stokes{width:min(26rem,100%);height:auto;margin:1.25rem 0 .75rem}
 
 header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;margin-bottom:3.25rem}
 header nav{gap:.25rem 1.25rem}
