@@ -5,13 +5,6 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
-    inputs:
-      project:
-        description: "Add a project: GitHub link, DOI or arXiv link (leave empty to just refresh)"
-      title:
-        description: "Title (optional)"
-      summary:
-        description: "Summary (optional)"
 
 permissions:
   contents: read
@@ -45,24 +38,11 @@ jobs:
     - name: Query ADS
       run: ./update_bib.py
 
-    # Still runs when ADS is down.
-    - name: Add project
-      if: ${{ !cancelled() && inputs.project }}
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-        PROJECT: ${{ inputs.project }}
-        TITLE: ${{ inputs.title }}
-        SUMMARY: ${{ inputs.summary }}
-      run: ./add.py "$PROJECT" --title="$TITLE" --summary="$SUMMARY"
-
     - name: Commit and push any changes
-      if: ${{ !cancelled() }}
       run: |
         set -euo pipefail
 
-        git add publications.bib projects
-        mapfile -t changed < <(git diff --cached --name-only)
-        if [[ ${#changed[@]} -eq 0 ]]; then
+        if [[ -z "$(git status --porcelain publications.bib)" ]]; then
           echo "No changes to commit"
           exit 0
         fi
@@ -70,24 +50,26 @@ jobs:
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git config user.name "github-actions[bot]"
 
-        # Keep the new files aside and rebuild the commit from a pristine
-        # master on each try, so a push that races with another commit simply
-        # retries instead of landing in a conflicted rebase.
-        generated="$(mktemp -d)"
-        cp --parents "${changed[@]}" "$generated"
+        # publications.bib is regenerated in full from ADS on every run, so the
+        # copy we just built always supersedes whatever is on the remote. Keep
+        # it aside and rebuild the commit from a pristine master on each try:
+        # that way a push that races with another commit simply retries instead
+        # of landing in a conflicted rebase.
+        generated="${RUNNER_TEMP:-/tmp}/publications.bib"
+        cp publications.bib "$generated"
 
         for attempt in 1 2 3; do
           git fetch origin master
           git reset --hard FETCH_HEAD
-          cp -r "$generated/." .
-          git add "${changed[@]}"
+          cp "$generated" publications.bib
 
-          if git diff --cached --quiet; then
-            echo "Already up to date on master"
+          if [[ -z "$(git status --porcelain publications.bib)" ]]; then
+            echo "publications.bib is already up to date on master"
             exit 0
           fi
 
-          git commit -m "Update $(basename -a "${changed[@]}" | paste -sd ' ')"
+          git add publications.bib
+          git commit -m "Auto updating publications.bib"
 
           if git push origin HEAD:master; then
             echo "Pushed on attempt ${attempt}"

@@ -7,7 +7,7 @@
 <ul>
 {% for p in group %}
 <li><a href="{{ p.url }}">{{ p.title }}</a>
-<small>{% if p.mine %}<b>{{ p.by }}</b>{% else %}{{ p.by }}{% endif %} {{ p.venue }}{% if p.arxiv %} <a href="https://arxiv.org/abs/{{ p.arxiv }}">arXiv</a>{% endif %}{% if p.correction %} <a href="{{ p.correction }}">Correction</a>{% endif %}{% if p.project %} <a href="projects/{{ p.project }}.html">Project</a>{% endif %}</small></li>
+<small>{% if p.mine %}<b>{{ p.by }}</b>{% else %}{{ p.by }}{% endif %} {{ p.venue }}{% if p.arxiv %} <a href="https://arxiv.org/abs/{{ p.arxiv }}">arXiv</a>{% endif %}{% if p.correction %} <a href="{{ p.correction }}">Correction</a>{% endif %}</small></li>
 {% endfor %}
 </ul>
 </section>

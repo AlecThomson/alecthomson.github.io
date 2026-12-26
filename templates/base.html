@@ -11,11 +11,26 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#08090c">
 <link rel="canonical" href="{{ site_url }}{{ '' if path == 'index.html' else path }}">
-<link rel="icon" href="{{ root }}static/globe-small.png">
-<link rel="preload" href="{{ root }}static/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="static/globe-small.png">
+<link rel="preload" href="static/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 {% include "style.css" %}
 </style>
+<script>
+// Dark unless you choose light. Runs before the page is drawn, so it never flashes.
+function theme(light) {
+  document.documentElement.classList.toggle("light", light);
+  document.querySelector("meta[name=theme-color]").content = light ? "#ffffff" : "#08090c";
+}
+function saved() { try { theme(localStorage.theme === "light"); } catch {} }
+function flip() {
+  const light = !document.documentElement.classList.contains("light");
+  theme(light);
+  try { localStorage.theme = light ? "light" : "dark"; } catch {}
+}
+saved();
+addEventListener("pageshow", saved); // The back button can bring back a page in the old colours.
+</script>
 {# Fetches a page while you hover over its link, so it opens at once. #}
 <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 {% block head %}{% endblock %}
@@ -23,16 +38,17 @@
 {% block body %}
 <body>
 <header>
-<a href="{{ root }}index.html"><img class="globe" src="{{ root }}static/globe-small.png" width="40" height="40" alt="">Alec Thomson</a>
+<a href="index.html"><img class="globe" src="static/globe-small.png" width="40" height="40" alt="">Alec Thomson</a>
 <nav>
 {% for name, url in nav.items() %}
-<a href="{{ root }}{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ name }}</a>
+<a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ name }}</a>
 {% endfor %}
 <span class="buttons">
 {% if cv %}
-<a href="{{ root }}static/cv.pdf">CV</a>
+<a href="static/cv.pdf">CV</a>
 {% endif %}
-<a href="{{ root }}contact.html"{% if path == "contact.html" %} aria-current="page"{% endif %}>Contact</a>
+<a href="contact.html"{% if path == "contact.html" %} aria-current="page"{% endif %}>Contact</a>
+{% include "theme.html" %}
 </span>
 </nav>
 </header>

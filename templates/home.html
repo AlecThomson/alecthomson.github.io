@@ -12,11 +12,12 @@
 <a href="{{ url }}">{{ name }}</a>
 {% endfor %}
 </nav>
-{% if cv %}
 <nav class="buttons">
+{% if cv %}
 <a href="static/cv.pdf">CV</a>
-</nav>
 {% endif %}
+{% include "theme.html" %}
+</nav>
 {% include "stokes.svg" %}
 {% include "links.html" %}
 </body>
