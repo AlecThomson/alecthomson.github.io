@@ -20,10 +20,6 @@
 </nav>
 {% endif %}
 {% include "stokes.svg" %}
-<nav>
-{% for name, url in contact.items() %}
-<a href="{{ url }}">{{ name }}</a>
-{% endfor %}
-</nav>
+{% include "links.html" %}
 </body>
 {% endblock %}

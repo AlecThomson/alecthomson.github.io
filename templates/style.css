@@ -1,8 +1,11 @@
 @font-face{font-family:"Libre Franklin";src:url({{ root }}static/libre-franklin.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
 *{box-sizing:border-box}
-html{color-scheme:dark;background:#08090c;color:#e8eaef;font:17px/1.55 "Libre Franklin","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
-body{max-width:44rem;margin:0 auto;padding:clamp(1.5rem,6vh,3.5rem) 1.5rem 5rem}
+html{scroll-padding-bottom:4rem;color-scheme:dark;background:#08090c;color:#e8eaef;font:17px/1.55 "Libre Franklin","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;max-width:44rem;min-height:100vh;min-height:100svh;margin:0 auto;padding:clamp(1.5rem,6vh,3.5rem) 1.5rem 0}
+main{padding-bottom:3rem}
+/* Stays on screen, so the links are always in reach. */
+footer{position:sticky;bottom:0;margin-top:auto;padding:.35rem 0;border-top:1px solid #232833;background:#08090c}
 a{color:#7cc3f5;text-decoration:none}
 a:hover{color:#f59bc0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 :focus-visible{outline:3px solid #7cc3f5;outline-offset:3px}
@@ -18,10 +21,11 @@ nav a[aria-current]{color:#e8eaef}
 .buttons a{padding:.3rem .8rem;border:1px solid #4a5263;border-radius:2rem;font-size:.94rem;line-height:1.4;white-space:nowrap}
 .buttons a:hover{border-color:currentColor;text-decoration:none}
 .globe{view-transition-name:globe}
+.links{view-transition-name:links}
 
 .globe{display:block;border:1.5px solid #c3c9d6;border-radius:50%}
 
-.home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding-block:2rem;text-align:center}
+.home{align-items:center;justify-content:center;padding-block:2rem;text-align:center}
 .home>a{border-radius:50%}
 .home .globe{width:min(19rem,68vw);height:auto;padding:7px;transition:border-color .2s}
 .home>a:hover .globe{border-color:#f59bc0}
