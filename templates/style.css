@@ -29,7 +29,8 @@ nav a[aria-current]{color:var(--ink)}
 .light .sun,:root:not(.light) .moon{display:none}
 @media (scripting:none){.theme{display:none}}
 .globe{view-transition-name:globe}
-.links{view-transition-name:links}
+.links{view-transition-name:links;align-items:center;gap:0 clamp(.5rem,3vw,1.5rem);font-size:min(1rem,4.5vw)}
+.links .theme{margin-left:auto}
 .stokes{display:block;width:100%;view-transition-name:stokes}
 .stokes path{vector-effect:non-scaling-stroke}
 
@@ -42,6 +43,8 @@ nav a[aria-current]{color:var(--ink)}
 .home h1{margin-top:1.75rem;font-size:2.6rem}
 .home p{margin:.5rem 0 1.25rem;font-size:clamp(.85rem,4vw,1rem);color:var(--muted);text-wrap:balance}
 .home nav{justify-content:center}
+.home .links{width:min(26rem,100%);justify-content:space-between}
+.home .links .theme{margin:0}
 .home .buttons{margin-top:.75rem}
 .home .main{gap:0 2rem;font-size:1.25rem}
 .home .stokes{width:min(26rem,100%);height:auto;margin:1.25rem 0 .75rem}
@@ -69,4 +72,3 @@ header .globe{width:40px;height:40px;padding:2px;border-width:1px}
 .text h2{margin:2.25rem 0 .75rem;font-size:1.3rem}
 
 @media (max-width:480px){.year{grid-template-columns:minmax(0,1fr)}.year h3{margin-bottom:.35rem}}
-@media (max-width:600px){header{position:relative}header>a{flex-basis:100%}header .theme{position:absolute;top:.55rem;right:0}}
