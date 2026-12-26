@@ -23,7 +23,7 @@ Images, captions, order and text are optional: see `projects/_template.md`.
 ## Everything else
 
 - **Papers** update every night from ADS (now SciX). A paper appears once it is linked to my ORCID.
-- **CVs**: upload `cv.pdf` and `astro-cv.pdf` to `static/`. Each button appears once its file is there.
+- **CV**: upload `cv.pdf` to `static/`. The CV button appears once it is there.
 - **Contact**: edit `contact.yaml`.
 - **About**: edit `about.md`.
 - **Preview**: `./build.py --serve` (needs [uv](https://docs.astral.sh/uv/)).

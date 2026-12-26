@@ -9,7 +9,7 @@
     ./build.py --serve   build, then serve at http://localhost:8000
 
 Every projects/*.md file becomes a page. Papers come from publications.bib.
-The CV buttons appear once static/cv.pdf and static/astro-cv.pdf exist.
+The CV button appears once static/cv.pdf exists.
 """
 
 import functools
@@ -31,7 +31,6 @@ SITE_URL = "https://alecthomson.github.io/"
 ME = "Thomson"
 IMAGE_WIDTHS = (400, 800, 1600)
 NAV = {"About": "about.html", "Projects": "projects.html", "Papers": "papers.html"}
-CVS = {"CV": "static/cv.pdf", "Astro CV": "static/astro-cv.pdf"}
 
 JOURNALS = {
     r"\aap": "A&A",
@@ -211,7 +210,7 @@ def build() -> None:
     site = {
         "site_url": SITE_URL,
         "nav": NAV,
-        "cvs": {name: url for name, url in CVS.items() if (ROOT / url).exists()},
+        "cv": (ROOT / "static/cv.pdf").exists(),
         "contact": yaml.safe_load((ROOT / "contact.yaml").read_text()),
     }
     env = Environment(
