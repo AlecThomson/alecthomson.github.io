@@ -12,12 +12,18 @@
 <a href="{{ url }}">{{ name }}</a>
 {% endfor %}
 </nav>
+{% if cvs %}
+<nav class="buttons">
+{% for name, url in cvs.items() %}
+<a href="{{ url }}">{{ name }}</a>
+{% endfor %}
+</nav>
+{% endif %}
 {% include "stokes.svg" %}
 <nav>
-<a href="https://github.com/alecthomson">GitHub</a>
-<a href="https://www.linkedin.com/in/alec-thomson">LinkedIn</a>
-<a href="https://orcid.org/0000-0001-9472-041X">ORCID</a>
-<a href="mailto:alec.thomson@skao.int">Email</a>
+{% for name, url in contact.items() %}
+<a href="{{ url }}">{{ name }}</a>
+{% endfor %}
 </nav>
 </body>
 {% endblock %}

@@ -9,7 +9,7 @@
     ./build.py --serve   build, then serve at http://localhost:8000
 
 Every projects/*.md file becomes a page. Papers come from publications.bib.
-If static/cv.pdf exists, the site links to it.
+The CV buttons appear once static/cv.pdf and static/astro-cv.pdf exist.
 """
 
 import functools
@@ -31,6 +31,7 @@ SITE_URL = "https://alecthomson.github.io/"
 ME = "Thomson"
 IMAGE_WIDTHS = (400, 800, 1600)
 NAV = {"About": "about.html", "Projects": "projects.html", "Papers": "papers.html"}
+CVS = {"CV": "static/cv.pdf", "Astro CV": "static/astro-cv.pdf"}
 
 JOURNALS = {
     r"\aap": "A&A",
@@ -207,7 +208,12 @@ def build() -> None:
     files = [f for f in (ROOT / "projects").glob("*.md") if not f.name.startswith("_")]
     projects = sorted((load_project(f, papers) for f in files), key=lambda p: (p["order"], p["title"].lower()))
 
-    nav = NAV | ({"CV": "static/cv.pdf"} if (ROOT / "static/cv.pdf").exists() else {})
+    site = {
+        "site_url": SITE_URL,
+        "nav": NAV,
+        "cvs": {name: url for name, url in CVS.items() if (ROOT / url).exists()},
+        "contact": yaml.safe_load((ROOT / "contact.yaml").read_text()),
+    }
     env = Environment(
         loader=FileSystemLoader(ROOT / "templates"),
         autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True,
@@ -215,11 +221,12 @@ def build() -> None:
 
     def page(path: str, template: str, **context) -> None:
         root = "../" * path.count("/")
-        html = env.get_template(template).render(root=root, path=path, site_url=SITE_URL, nav=nav, **context)
+        html = env.get_template(template).render(root=root, path=path, **site, **context)
         (OUT / path).write_text(html)
 
     page("index.html", "home.html")
     page("about.html", "about.html", about=load_page(ROOT / "about.md"))
+    page("contact.html", "contact.html")
     page("papers.html", "papers.html", papers=papers, datasets=datasets)
     page("projects.html", "projects.html", projects=projects)
     for project in projects:

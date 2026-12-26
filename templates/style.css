@@ -14,6 +14,9 @@ small,.muted{color:#9ba2b0;font-size:.94rem}
 nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 nav a{padding:.5rem 0}
 nav a[aria-current]{color:#e8eaef}
+.buttons{display:flex;gap:.5rem;align-items:center}
+.buttons a{padding:.3rem .8rem;border:1px solid #4a5263;border-radius:2rem;font-size:.94rem;line-height:1.4;white-space:nowrap}
+.buttons a:hover{border-color:currentColor;text-decoration:none}
 .globe{view-transition-name:globe}
 
 .globe{display:block;border:1.5px solid #c3c9d6;border-radius:50%}
@@ -25,10 +28,12 @@ nav a[aria-current]{color:#e8eaef}
 .home h1{margin-top:1.75rem;font-size:2.6rem}
 .home p{margin:.5rem 0 1.25rem;color:#9ba2b0}
 .home nav{justify-content:center}
+.home .buttons{margin-top:.75rem}
 .home .main{gap:0 2rem;font-size:1.25rem}
 .stokes{display:block;width:min(26rem,100%);height:auto;margin:1.25rem 0 .75rem}
 
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 2rem;margin-bottom:3.25rem}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1.5rem;margin-bottom:3.25rem}
+header nav{gap:.25rem 1.25rem}
 header>a{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;font-weight:600;color:#e8eaef}
 header .globe{width:40px;height:40px;padding:2px;border-width:1px}
 
@@ -54,6 +59,8 @@ header .globe{width:40px;height:40px;padding:2px;border-width:1px}
 .text td{padding:.2rem 1.25rem .2rem 0;vertical-align:top}
 .text td:first-child{white-space:nowrap}
 .text table{border-spacing:0}
+.text td:last-child{padding-right:0}
+.contact{margin-top:1.5rem}
 .text thead{display:none}
 .portrait{width:220px;height:220px;margin:1.75rem 0;padding:6px;object-fit:cover;object-position:50% 22%;border:1.5px solid #c3c9d6;border-radius:50%}
 .text h2{margin:2.25rem 0 .75rem;font-size:1.3rem}
