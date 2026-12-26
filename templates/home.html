@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Alec Thomson","jobTitle":"SKA-Low Commissioning Scientist","worksFor":{"@type":"Organization","name":"SKA Observatory"},"url":"{{ site_url }}","sameAs":["https://orcid.org/0000-0001-9472-041X","https://github.com/alecthomson","https://www.linkedin.com/in/alec-thomson"]}</script>
+{% endblock %}
+{% block body %}
+<body class="home">
+<img class="globe" src="static/globe.webp" width="220" height="220" fetchpriority="high" alt="Globe showing magnetic fields along the Milky Way in blue and pink">
+<h1>Alec Thomson</h1>
+<p>Radio astronomer. SKA-Low Commissioning Scientist at <a href="https://www.skao.int/">SKAO</a></p>
+<nav class="main">
+{% for name, url in nav.items() %}
+<a href="{{ url }}">{{ name }}</a>
+{% endfor %}
+</nav>
+{% include "stokes.svg" %}
+<nav>
+<a href="https://github.com/alecthomson">GitHub</a>
+<a href="https://www.linkedin.com/in/alec-thomson">LinkedIn</a>
+<a href="https://orcid.org/0000-0001-9472-041X">ORCID</a>
+<a href="mailto:alec.thomson@skao.int">Email</a>
+</nav>
+</body>
+{% endblock %}

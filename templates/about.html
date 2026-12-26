@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}About, Alec Thomson{% endblock %}
+{% block main %}
+<main class="text">
+<h1>About</h1>
+<img class="portrait" src="{{ about.image.src }}" srcset="{{ about.image.srcset }}" sizes="200px" width="{{ about.image.width }}" height="{{ about.image.height }}" alt="Alec Thomson">
+{{ about.body | safe }}
+</main>
+{% endblock %}
