@@ -8,7 +8,7 @@
     ./build.py           build once
     ./build.py --serve   build, then serve at http://localhost:8000
 
-Every projects/*.md file becomes a page. Papers come from publications.bib.
+Papers come from publications.bib.
 The CV button appears once static/cv.pdf exists.
 """
 
@@ -29,8 +29,8 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 SITE_URL = "https://alecthomson.github.io/"
 ME = "Thomson"
-IMAGE_WIDTHS = (400, 800, 1600)
-NAV = {"About": "about.html", "Projects": "projects.html", "Papers": "papers.html"}
+PHOTO_WIDTH = 480
+NAV = {"About": "about.html", "Papers": "papers.html"}
 
 JOURNALS = {
     r"\aap": "A&A",
@@ -104,7 +104,6 @@ def load_papers() -> tuple[list[dict], list[dict]]:
             "arxiv": arxiv,
             "url": f"https://doi.org/{doi}" if doi else entry["adsurl"].strip("{}"),
             "correction": None,
-            "project": None,
         }
         item["mine"] = item["by"].startswith(ME)
         if entry["kind"] in ("dataset", "software"):
@@ -131,81 +130,26 @@ def load_papers() -> tuple[list[dict], list[dict]]:
     return papers, datasets
 
 
-# --- Projects ---------------------------------------------------------------
-
-
-def web_image(source: Path) -> dict:
-    """Shrink a local image to WebP at the sizes the page needs."""
-    folder = OUT / source.parent.relative_to(ROOT)
-    with Image.open(source) as image:
-        image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
-        widths = sorted({min(w, image.width) for w in IMAGE_WIDTHS})
-        files = []
-        for width in widths:
-            height = round(image.height * width / image.width)
-            target = folder / f"{source.stem}-{width}.webp"
-            image.resize((width, height), Image.Resampling.LANCZOS).save(target, quality=75, method=6)
-            files.append((target.name, width))
-    return {
-        "src": files[-1][0],
-        "srcset": ", ".join(f"{f} {w}w" for f, w in files),
-        "width": width,
-        "height": height,
-    }
-
-
-def load_page(path: Path) -> dict:
-    """Read a Markdown file with a YAML header, and shrink its images."""
-    _, front, body = path.read_text().split("---", 2)
-    page = {"image": None, **(yaml.safe_load(front) or {})}
-    if page["image"]:
-        page["image"] = web_image(path.parent / page["image"])
-    html = markdown.markdown(body, extensions=["fenced_code", "tables", "smarty"])
-    page["body"] = re.sub(
-        r'src="(?!https?:)([^"]+)"',
-        lambda m: 'loading="lazy" src="{src}" srcset="{srcset}" sizes="(min-width: 44rem) 41rem, 92vw" '
-        'width="{width}" height="{height}"'.format(**web_image(path.parent / m[1])),
-        html,
-    )
-    return page
-
-
-def load_project(path: Path, papers: list[dict]) -> dict:
-    project = {
-        "title": None, "summary": "", "alt": "", "caption": "", "links": {}, "paper": None, "order": 100,
-        **load_page(path),
-        "slug": path.stem,
-    }  # fmt: skip
-
-    if project["paper"]:
-        paper = next((p for p in papers if p["doi"] == project["paper"]), None)
-        if paper is None:
-            sys.exit(f"{path.name}: no paper with DOI {project['paper']} in publications.bib")
-        paper["project"] = project["slug"]
-        project["paper"] = paper
-        project["title"] = project["title"] or paper["title"]
-        links = {"Paper": paper["url"]}
-        if paper["arxiv"]:
-            links["arXiv"] = f"https://arxiv.org/abs/{paper['arxiv']}"
-        project["links"] = links | project["links"]
-
-    if not project["title"]:
-        sys.exit(f"{path.name}: needs a title, or a paper to take it from")
-    return project
-
-
 # --- Pages ------------------------------------------------------------------
+
+
+def load_about() -> dict:
+    """Read about.md, and shrink its photo to WebP."""
+    _, front, body = (ROOT / "about.md").read_text().split("---", 2)
+    with Image.open(ROOT / yaml.safe_load(front)["image"]) as image:
+        image.thumbnail((PHOTO_WIDTH, image.height), Image.Resampling.LANCZOS)
+        image.convert("RGB").save(OUT / "about.webp", quality=75, method=6)
+        size = image.size
+    return {"width": size[0], "height": size[1], "body": markdown.markdown(body, extensions=["tables", "smarty"])}
 
 
 def build() -> None:
     shutil.rmtree(OUT, ignore_errors=True)
-    (OUT / "projects").mkdir(parents=True)
+    OUT.mkdir()
     shutil.copytree(ROOT / "static", OUT / "static")
     shutil.copy(ROOT / "publications.bib", OUT)
 
     papers, datasets = load_papers()
-    files = [f for f in (ROOT / "projects").glob("*.md") if not f.name.startswith("_")]
-    projects = sorted((load_project(f, papers) for f in files), key=lambda p: (p["order"], p["title"].lower()))
 
     site = {
         "site_url": SITE_URL,
@@ -219,18 +163,14 @@ def build() -> None:
     )  # fmt: skip
 
     def page(path: str, template: str, **context) -> None:
-        root = "../" * path.count("/")
-        html = env.get_template(template).render(root=root, path=path, **site, **context)
+        html = env.get_template(template).render(path=path, **site, **context)
         (OUT / path).write_text(html)
 
     page("index.html", "home.html")
-    page("about.html", "about.html", about=load_page(ROOT / "about.md"))
+    page("about.html", "about.html", about=load_about())
     page("contact.html", "contact.html")
     page("papers.html", "papers.html", papers=papers, datasets=datasets)
-    page("projects.html", "projects.html", projects=projects)
-    for project in projects:
-        page(f"projects/{project['slug']}.html", "project.html", project=project)
-    print(f"Built {len(projects)} projects, {len(papers)} papers, {len(datasets)} datasets into {OUT.name}/")
+    print(f"Built {len(papers)} papers, {len(datasets)} datasets into {OUT.name}/")
 
 
 if __name__ == "__main__":
