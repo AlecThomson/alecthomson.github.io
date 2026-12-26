@@ -2,7 +2,7 @@
 image: about.jpg
 ---
 
-I like building tools that help solve big problems. My scientific research is focused on cosmic magnetism and radio polarimetry.
+I like building tools that solve big problems. My research is on cosmic magnetism and radio polarimetry.
 
 ## Experience
 
