@@ -2,7 +2,9 @@
 image: about.jpg
 ---
 
-My research is focused on magnetism in galaxies.
+I like building tools that help solve big problems. My scientific research is focused on cosmic magnetism and radio polarimetry.
+
+## Experience
 
 | When | What |
 |---|---|
