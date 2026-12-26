@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Papers, Alec Thomson{% endblock %}
+{% macro listing(items) %}
+{% for year, group in items | groupby("year") | reverse %}
+<section class="year">
+<h3>{{ year }}</h3>
+<ul>
+{% for p in group %}
+<li><a href="{{ p.url }}">{{ p.title }}</a>
+<small>{% if p.mine %}<b>{{ p.by }}</b>{% else %}{{ p.by }}{% endif %} {{ p.venue }}{% if p.arxiv %} <a href="https://arxiv.org/abs/{{ p.arxiv }}">arXiv</a>{% endif %}{% if p.correction %} <a href="{{ p.correction }}">Correction</a>{% endif %}{% if p.project %} <a href="projects/{{ p.project }}.html">Project</a>{% endif %}</small></li>
+{% endfor %}
+</ul>
+</section>
+{% endfor %}
+{% endmacro %}
+{% block main %}
+<main class="papers">
+<h1>Papers</h1>
+<nav><a href="publications.bib">BibTeX</a><a href="#data">Data and software</a></nav>
+{{ listing(papers) }}
+<h2 id="data">Data and software</h2>
+{{ listing(datasets) }}
+</main>
+{% endblock %}

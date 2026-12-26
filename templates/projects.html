@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Projects, Alec Thomson{% endblock %}
+{% block main %}
+<main>
+<h1>Projects</h1>
+<ul class="projects">
+{% for p in projects %}
+<li><a href="projects/{{ p.slug }}.html">{{ p.title }}</a>{% if p.summary %}<span class="muted">{{ p.summary }}</span>{% endif %}</li>
+{% endfor %}
+</ul>
+</main>
+{% endblock %}

@@ -1,0 +1,133 @@
+name: Site
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Add a project: GitHub link, DOI or arXiv link (leave empty to just refresh)"
+      title:
+        description: "Title (optional)"
+      summary:
+        description: "Summary (optional)"
+
+permissions:
+  contents: read
+
+# Never let a slow run overlap with the next scheduled one.
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  publications:
+    # A push only rebuilds the site. The nightly run refreshes the papers first.
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    # The default GITHUB_TOKEN needs write access to push the refreshed bib.
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    env:
+      ADS_TOKEN: ${{ secrets.ADS_KEY }}
+    steps:
+    - uses: actions/checkout@v5
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: pip install "requests~=2.32" "urllib3~=2.0"
+
+    - name: Query ADS
+      run: ./update_bib.py
+
+    # Still runs when ADS is down.
+    - name: Add project
+      if: ${{ !cancelled() && inputs.project }}
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+        PROJECT: ${{ inputs.project }}
+        TITLE: ${{ inputs.title }}
+        SUMMARY: ${{ inputs.summary }}
+      run: ./add.py "$PROJECT" --title="$TITLE" --summary="$SUMMARY"
+
+    - name: Commit and push any changes
+      if: ${{ !cancelled() }}
+      run: |
+        set -euo pipefail
+
+        git add publications.bib projects
+        mapfile -t changed < <(git diff --cached --name-only)
+        if [[ ${#changed[@]} -eq 0 ]]; then
+          echo "No changes to commit"
+          exit 0
+        fi
+
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git config user.name "github-actions[bot]"
+
+        # Keep the new files aside and rebuild the commit from a pristine
+        # master on each try, so a push that races with another commit simply
+        # retries instead of landing in a conflicted rebase.
+        generated="$(mktemp -d)"
+        cp --parents "${changed[@]}" "$generated"
+
+        for attempt in 1 2 3; do
+          git fetch origin master
+          git reset --hard FETCH_HEAD
+          cp -r "$generated/." .
+          git add "${changed[@]}"
+
+          if git diff --cached --quiet; then
+            echo "Already up to date on master"
+            exit 0
+          fi
+
+          git commit -m "Update $(basename -a "${changed[@]}" | paste -sd ' ')"
+
+          if git push origin HEAD:master; then
+            echo "Pushed on attempt ${attempt}"
+            exit 0
+          fi
+
+          echo "Push failed on attempt ${attempt}; retrying against latest master"
+          sleep $((attempt * 5))
+        done
+
+        echo "::error::Could not push after 3 attempts"
+        exit 1
+
+  deploy:
+    needs: publications
+    # Still deploy when the papers step was skipped or ADS was down.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+    # master, not the commit that started the run: the papers step may have just pushed to it.
+    - uses: actions/checkout@v5
+      with:
+        ref: master
+
+    - uses: astral-sh/setup-uv@v7
+
+    - name: Build
+      run: ./build.py
+
+    - uses: actions/upload-pages-artifact@v4
+      with:
+        path: _site
+
+    - id: deploy
+      uses: actions/deploy-pages@v4

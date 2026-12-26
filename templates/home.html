@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block head %}
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Alec Thomson","jobTitle":"SKA-Low Commissioning Scientist","worksFor":{"@type":"Organization","name":"SKA Observatory"},"url":"{{ site_url }}","sameAs":["https://orcid.org/0000-0001-9472-041X","https://github.com/alecthomson","https://www.linkedin.com/in/alec-thomson"]}</script>
+{% endblock %}
+{% block body %}
+<body class="home">
+<a href="https://theconversation.com/see-a-new-map-of-the-universes-magnetic-fields-the-largest-and-most-detailed-ever-made-284157" title="See a new map of the universe’s magnetic fields"><img class="globe" src="static/globe.webp" width="440" height="440" fetchpriority="high" alt="SPICE-RACS map of the magnetic sky, in blue and pink. Read the article on The Conversation"></a>
+<h1>Alec Thomson</h1>
+<p>Radio astronomer and software developer.<br>SKA-Low Commissioning Scientist at <a href="https://www.skao.int/">SKAO</a></p>
+<nav class="main">
+{% for name, url in nav.items() %}
+<a href="{{ url }}">{{ name }}</a>
+{% endfor %}
+</nav>
+{% if cv %}
+<nav class="buttons">
+<a href="static/cv.pdf">CV</a>
+</nav>
+{% endif %}
+{% include "stokes.svg" %}
+{% include "links.html" %}
+</body>
+{% endblock %}
