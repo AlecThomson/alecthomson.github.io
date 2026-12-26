@@ -9,6 +9,7 @@
 <meta property="og:description" content="{{ self.description() }}">
 <meta property="og:image" content="{{ site_url }}static/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090c">
 <link rel="canonical" href="{{ site_url }}{{ '' if path == 'index.html' else path }}">
 <link rel="icon" href="{{ root }}static/globe-small.png">
 <link rel="preload" href="{{ root }}static/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +23,7 @@
 {% block body %}
 <body>
 <header>
-<a href="{{ root }}index.html"><img class="globe" src="{{ root }}static/globe-small.png" width="36" height="36" alt="">Alec Thomson</a>
+<a href="{{ root }}index.html"><img class="globe" src="{{ root }}static/globe-small.png" width="40" height="40" alt="">Alec Thomson</a>
 <nav>
 {% for name, url in nav.items() %}
 <a href="{{ root }}{{ url }}"{% if path == url %} aria-current="page"{% endif %}>{{ name }}</a>
